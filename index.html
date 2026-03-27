@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>لعبة الموصوف والصفة - الصف السادس</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* منع تحديد النص أثناء اللعب */
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #d9e2ec 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Tahoma', 'Traditional Arabic', 'Amiri', 'Cairo', sans-serif;
+            padding: 20px;
+        }
+
+        /* حاوية اللعبة الرئيسية */
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 48px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255,255,255,0.5);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* رأس اللعبة - لون العنوان حسب الطلب */
+        .game-header {
+            background-color: #21417b;
+            padding: 20px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .game-header h1 {
+            font-size: 1.9rem;
+            letter-spacing: 1px;
+            font-weight: 800;
+            text-shadow: 2px 2px 3px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .game-header h1 span {
+            background: #ffea9e;
+            color: #1e293b;
+            font-size: 1.8rem;
+            border-radius: 60px;
+            padding: 0 14px;
+            display: inline-block;
+            box-shadow: inset 0 -2px 0 #b68b40;
+        }
+
+        .score-area {
+            background-color: #ffea9e;
+            color: #1e293b;
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            margin-top: 12px;
+            box-shadow: inset 0 0 0 2px white, 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* منطقة التعليمات (التوجيهات) */
+        .instructions {
+            background-color: #1e293b;
+            color: #f1f5f9;
+            padding: 14px 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border-bottom: 4px solid #ffea9e;
+        }
+
+        /* منطقة السؤال الحالي */
+        .question-area {
+            padding: 30px 25px 20px;
+            background: #ffffff;
+        }
+
+        .question-text {
+            background: #f8fafc;
+            border-radius: 60px;
+            padding: 20px 15px;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: black;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 6px 0 #cbd5e1;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .question-text .blank {
+            display: inline-block;
+            min-width: 140px;
+            background-color: #ffea9e;
+            border-radius: 40px;
+            padding: 0 16px;
+            margin: 0 6px;
+            color: #1e293b;
+            text-decoration: underline;
+            text-decoration-thickness: 3px;
+            text-underline-offset: 8px;
+            font-weight: 800;
+        }
+
+        /* خيارات الإجابات (الأزرار) */
+        .options-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 25px 0 20px;
+        }
+
+        .option-btn {
+            background-color: #21417b;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 14px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 0 #0f2a4f;
+            font-family: inherit;
+            min-width: 140px;
+            letter-spacing: 0.5px;
+        }
+
+        .option-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #0f2a4f;
+        }
+
+        .option-btn:hover {
+            background-color: #2b5297;
+            transform: scale(0.98);
+        }
+
+        /* تذييل اللعبة (التحكم و التغذية الراجعة) */
+        .game-footer {
+            background: #f1f5f9;
+            padding: 20px 25px;
+            text-align: center;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .feedback {
+            font-size: 1.3rem;
+            padding: 12px;
+            border-radius: 50px;
+            background: #ffffff;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #1e293b;
+            border-right: 8px solid #ffea9e;
+            text-align: center;
+        }
+
+        .next-btn {
+            background-color: #ffea9e;
+            color: #1e293b;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b68b40;
+            transition: 0.1s linear;
+            font-family: inherit;
+        }
+
+        .next-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b68b40;
+        }
+
+        .next-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: default;
+        }
+
+        .restart-btn {
+            background-color: #475569;
+            color: white;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: none;
+            margin-right: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* رقم السؤال */
+        .question-counter {
+            background: #ffea9e;
+            color: #0f172a;
+            border-radius: 40px;
+            display: inline-block;
+            padding: 4px 18px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 550px) {
+            .question-text {
+                font-size: 1.3rem;
+            }
+            .option-btn {
+                font-size: 1rem;
+                padding: 10px 18px;
+                min-width: 110px;
+            }
+            .game-header h1 {
+                font-size: 1.4rem;
+            }
+            .feedback {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="game-header">
+        <h1>
+            📖 لعبة <span>الموصوف + الصفة</span> 🎮
+        </h1>
+        <div class="score-area">⭐ النقاط: <span id="scoreValue">0</span> / <span id="totalQuestionsSpan">5</span></div>
+    </div>
+    <div class="instructions">
+        💡 اختر الكلمة المناسبة (الموصوف) لملء الفراغ، ثم اضبط آخر الصفة بالشكل المناسب! 🔍
+    </div>
+    <div class="question-area">
+        <div style="text-align: center;">
+            <span class="question-counter" id="questionCounter">السؤال 1 من 5</span>
+        </div>
+        <div class="question-text" id="questionText">
+            <!-- سيتم تعبئته بواسطة js -->
+        </div>
+        <div class="options-grid" id="optionsContainer">
+            <!-- الأزرار تظهر ديناميكياً -->
+        </div>
+    </div>
+    <div class="game-footer">
+        <div class="feedback" id="feedbackMsg">
+            ✨ اختر الإجابة الصحيحة!
+        </div>
+        <div>
+            <button class="next-btn" id="nextBtn">➡ السؤال التالي ⬅</button>
+            <button class="restart-btn" id="restartBtn">🔄 إعادة اللعبة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- بيانات الأسئلة: كل سؤال يتضمن نص به فراغ (___)
+    // نمثل الفراغ بكلمة (______) وسيتم استبدالها بعلامة فارغة تفاعلية.
+    // لكن سيظهر النص مع " .......... " ويحتوي على الخيارات التي تمثل الموصوف المناسب.
+    // بالإضافة إلى الصفة التي في نهاية الجملة يجب ضبط آخرها بالشكل (الحركة) حسب السياق.
+    // لكن اللعبة ستركز على اختيار الموصوف الصحيح، وعند الإجابة الصحيحة سنعطي تغذية راجعة تشمل ضبط الصفة.
+    // سنظهر في التغذية الراجعة الصيغة الكاملة الصحيحة (مع ضبط آخر الصفة).
+    
+    const questionsData = [
+        {
+            text: "يحب الناس ............ العادل",
+            correctAnswer: "الحاكم",
+            options: ["الطالب", "الحاكم", "التاجر", "المعلم"],
+            finalFullSentence: "يحب الناس الحاكِمَ العادلَ",   // ضبط آخر الصفة: العادلَ (منصوبة)
+            hintSound: "correct"
+        },
+        {
+            text: "تكثر ............ الناضجة في فصل الصيف",
+            correctAnswer: "الفواكه",
+            options: ["الخضروات", "الفواكه", "الحلويات", "الزهور"],
+            finalFullSentence: "تكثر الفواكهُ الناضجةُ في فصل الصيف",  // الفواكه مرفوعة بالضمّة، الناضجةُ
+            hintSound: "correct"
+        },
+        {
+            text: "أكره السير في ............ مزدحمة",
+            correctAnswer: "شوارع",
+            options: ["حدائق", "شوارع", "أسواق", "أزقة"],
+            finalFullSentence: "أكره السير في شوارعَ مزدحمةٍ",   // شوارعَ (منصوبة بالفتحة) مزدحمةٍ (مجرورة بالكسرة)
+            hintSound: "correct"
+        },
+        {
+            text: "وضعت الصورة في ............ بديع",
+            correctAnswer: "إطار",
+            options: ["كتاب", "إطار", "غلاف", "مكان"],
+            finalFullSentence: "وضعت الصورة في إطارٍ بديعٍ",    // إطارٍ بديعٍ (مجرور بالكسرة)
+            hintSound: "correct"
+        },
+        {
+            text: "............ الخافت يضعف البصر",
+            correctAnswer: "الضوء",
+            options: ["الضوء", "الصوت", "السراج", "القمر"],
+            finalFullSentence: "الضوءُ الخافتُ يضعف البصر",     // الضوءُ مرفوع، الخافتُ مرفوع
+            hintSound: "correct"
+        }
+    ];
+
+    // متغيرات اللعبة
+    let currentIndex = 0;           // السؤال الحالي (0-index)
+    let score = 0;
+    let answerLocked = false;       // هل تم الإجابة على السؤال الحالي؟
+    let selectedAnswer = null;
+
+    // عناصر DOM
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackMsgEl = document.getElementById("feedbackMsg");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const scoreSpan = document.getElementById("scoreValue");
+    const totalQuestionsSpan = document.getElementById("totalQuestionsSpan");
+    const questionCounterSpan = document.getElementById("questionCounter");
+
+    // إعداد إجمالي الأسئلة
+    totalQuestionsSpan.innerText = questionsData.length;
+
+    // --- وظائف الصوت باستخدام Web Audio API (نغمات بسيطة بدون ملفات خارجية) ---
+    function playSound(type) {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.type = 'sine';
+            let frequency = 440;
+            let duration = 0.3;
+            if (type === 'correct') {
+                frequency = 587.33;  // D5
+                duration = 0.35;
+                gainNode.gain.value = 0.3;
+                oscillator.frequency.value = frequency;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + duration);
+                // نغمة ثانية قصيرة للنجاح
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.type = 'sine';
+                osc2.frequency.value = 783.99; // G5
+                gain2.gain.value = 0.2;
+                osc2.start(audioCtx.currentTime + 0.1);
+                osc2.stop(audioCtx.currentTime + duration + 0.05);
+            } 
+            else if (type === 'wrong') {
+                frequency = 220;
+                duration = 0.4;
+                gainNode.gain.value = 0.25;
+                oscillator.frequency.value = frequency;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + duration);
+            }
+            else if (type === 'complete') {
+                // صوت إنجاز عند الانتهاء من جميع الأسئلة
+                const now = audioCtx.currentTime;
+                const oscA = audioCtx.createOscillator();
+                const gainA = audioCtx.createGain();
+                oscA.connect(gainA);
+                gainA.connect(audioCtx.destination);
+                oscA.type = 'triangle';
+                oscA.frequency.value = 523.25;
+                gainA.gain.value = 0.25;
+                oscA.start();
+                oscA.stop(now + 0.2);
+                const oscB = audioCtx.createOscillator();
+                const gainB = audioCtx.createGain();
+                oscB.connect(gainB);
+                gainB.connect(audioCtx.destination);
+                oscB.type = 'triangle';
+                oscB.frequency.value = 659.25;
+                gainB.gain.value = 0.25;
+                oscB.start(now + 0.2);
+                oscB.stop(now + 0.45);
+                const oscC = audioCtx.createOscillator();
+                const gainC = audioCtx.createGain();
+                oscC.connect(gainC);
+                gainC.connect(audioCtx.destination);
+                oscC.type = 'triangle';
+                oscC.frequency.value = 783.99;
+                gainC.gain.value = 0.25;
+                oscC.start(now + 0.45);
+                oscC.stop(now + 0.75);
+            }
+            // تنتهي الوظيفة ونسمح بإنهاء السياق بعد فترة (اختياري)
+            setTimeout(() => {
+                audioCtx.close().catch(e=>console.log);
+            }, 800);
+        } catch(e) {
+            console.log("Web Audio API not supported or blocked");
+        }
+    }
+
+    // تحديث عرض السؤال الحالي
+    function renderCurrentQuestion() {
+        const question = questionsData[currentIndex];
+        // إظهار النص مع استبدال "............" بعلامة مميزة (فراغ)
+        let displayText = question.text.replace("............", '<span class="blank">__________</span>');
+        questionTextEl.innerHTML = displayText;
+        
+        // توليد الأزرار للخيارات
+        optionsContainer.innerHTML = "";
+        question.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.addEventListener("click", () => handleAnswer(opt, btn));
+            optionsContainer.appendChild(btn);
+        });
+        
+        // تحديث عداد السؤال
+        questionCounterSpan.innerText = `السؤال ${currentIndex+1} من ${questionsData.length}`;
+        
+        // إعادة ضبط حالة القفل والمظاهر
+        answerLocked = false;
+        selectedAnswer = null;
+        // تمكين جميع الأزرار (إعادة تمكينها لو كانت معطلة سابقاً)
+        const allOptBtns = document.querySelectorAll(".option-btn");
+        allOptBtns.forEach(btn => {
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            btn.style.cursor = "pointer";
+        });
+        // إعادة ضبط رسالة التغذية الراجعة
+        feedbackMsgEl.innerHTML = "✨ اختر الإجابة الصحيحة!";
+        feedbackMsgEl.style.borderRightColor = "#ffea9e";
+        feedbackMsgEl.style.backgroundColor = "#ffffff";
+        
+        // تعطيل زر التالي مؤقتاً حتى يتم الإجابة
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = "0.6";
+    }
+    
+    // معالجة الإجابة
+    function handleAnswer(selectedOption, btnElement) {
+        if (answerLocked) {
+            playSound("wrong");
+            feedbackMsgEl.innerHTML = "⚠️ لقد أجبت على هذا السؤال بالفعل! اضغط على 'السؤال التالي'.";
+            return;
+        }
+        
+        const currentQ = questionsData[currentIndex];
+        const isCorrect = (selectedOption === currentQ.correctAnswer);
+        
+        if (isCorrect) {
+            // زيادة النقاط
+            score++;
+            updateScoreUI();
+            playSound("correct");
+            // عرض الجملة الكاملة مع ضبط آخر الصفة بشكلها الصحيح
+            feedbackMsgEl.innerHTML = `✅ إجابة صحيحة! 🎉<br> الجملة الصحيحة: <strong style="color:#21417b;">${currentQ.finalFullSentence}</strong>`;
+            feedbackMsgEl.style.borderRightColor = "#2ecc71";
+            feedbackMsgEl.style.backgroundColor = "#e6f7ec";
+            // تمييز الزر الصحيح باللون الذهبي
+            const allBtns = document.querySelectorAll(".option-btn");
+            allBtns.forEach(btn => {
+                if (btn.innerText === currentQ.correctAnswer) {
+                    btn.style.backgroundColor = "#ffea9e";
+                    btn.style.color = "#1e293b";
+                    btn.style.boxShadow = "0 4px 0 #b68b40";
+                }
+                btn.disabled = true;
+            });
+            answerLocked = true;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = "1";
+        } else {
+            playSound("wrong");
+            feedbackMsgEl.innerHTML = `❌ إجابة خاطئة! الجواب الصحيح هو: <strong>${currentQ.correctAnswer}</strong><br> الجملة الصحيحة: ${currentQ.finalFullSentence}`;
+            feedbackMsgEl.style.borderRightColor = "#e74c3c";
+            feedbackMsgEl.style.backgroundColor = "#ffe8e6";
+            // تعطيل جميع الأزرار بعد الخطأ؟ أفضل قفل الخيارات وتمييز الخطأ ولكن يسمح بعدم التغيير
+            // نقفل الاختيارات بعد الخطأ حتى لا يغير إجابته
+            const allBtns = document.querySelectorAll(".option-btn");
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+            });
+            // نسلط الضوء على الزر الصحيح فقط
+            allBtns.forEach(btn => {
+                if (btn.innerText === currentQ.correctAnswer) {
+                    btn.style.backgroundColor = "#ffea9e";
+                    btn.style.color = "#1e293b";
+                    btn.style.boxShadow = "0 4px 0 #b68b40";
+                }
+            });
+            answerLocked = true;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = "1";
+        }
+        // تحديث نتيجة النقاط
+        updateScoreUI();
+    }
+    
+    function updateScoreUI() {
+        scoreSpan.innerText = score;
+    }
+    
+    // الانتقال للسؤال التالي
+    function nextQuestion() {
+        if (!answerLocked) {
+            playSound("wrong");
+            feedbackMsgEl.innerHTML = "⚠️ يرجى الإجابة على السؤال أولاً!";
+            return;
+        }
+        // إذا كان السؤال الحالي هو الأخير
+        if (currentIndex + 1 < questionsData.length) {
+            currentIndex++;
+            renderCurrentQuestion();
+        } else {
+            // نهاية اللعبة
+            finishGame();
+        }
+    }
+    
+    function finishGame() {
+        // عرض رسالة نهائية مع نسبة النقاط
+        const total = questionsData.length;
+        const perfect = (score === total);
+        if (perfect) {
+            feedbackMsgEl.innerHTML = `🏆 ممتاز! لقد أحرزت ${score} من ${total} 🏆 <br> 🎉 أحسنت! أتقنت الموصوف والصفة مع الضبط! 🎉`;
+            playSound("complete");
+        } else {
+            feedbackMsgEl.innerHTML = `🎯 انتهت اللعبة! نتيجتك: ${score} من ${total}. <br> 💪 حاول مرة أخرى لتحقيق الإتقان!`;
+            playSound("complete");
+        }
+        // تعطيل خيارات الإجابة تماماً وزر التالي
+        optionsContainer.innerHTML = "<div style='text-align:center; padding:10px;'>🎮 انتهت الأسئلة، اضغط إعادة اللعبة للعب من جديد 🎮</div>";
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = "0.5";
+        answerLocked = true;
+        // تعديل النص في السؤال ليظهر التهنئة
+        questionTextEl.innerHTML = "🎉✨ <span style='font-size:1.3rem;'>انتهت اللعبة! شكراً لك ✨🎉</span>";
+        questionCounterSpan.innerText = `الختام 🌟`;
+    }
+    
+    // إعادة ضبط اللعبة بالكامل
+    function restartGame() {
+        currentIndex = 0;
+        score = 0;
+        answerLocked = false;
+        selectedAnswer = null;
+        updateScoreUI();
+        renderCurrentQuestion();
+        // إعادة تمكين التالي مؤقتاً حتى يجيب
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = "0.6";
+        feedbackMsgEl.innerHTML = "✨ اختر الإجابة الصحيحة!";
+        feedbackMsgEl.style.borderRightColor = "#ffea9e";
+        feedbackMsgEl.style.backgroundColor = "#ffffff";
+        // أصغر إعادة تشغيل لطيف
+        playSound("correct");
+    }
+    
+    // ربط الأحداث
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", restartGame);
+    
+    // تهيئة اللعبة
+    function initGame() {
+        currentIndex = 0;
+        score = 0;
+        updateScoreUI();
+        renderCurrentQuestion();
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = "0.6";
+        feedbackMsgEl.innerHTML = "✨ اختر الإجابة الصحيحة!";
+    }
+    
+    initGame();
+</script>
+</body>
+</html>
